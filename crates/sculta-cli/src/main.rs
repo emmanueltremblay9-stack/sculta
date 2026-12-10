@@ -553,7 +553,11 @@ fn main() {
                 process::exit(1);
             };
             if let Some(ref out) = out_path {
-                if export_scene {
+                if out.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("bbmodel")) {
+                    if let Err(e) = scene.write_blockbench_project(out, export_scene) {
+                        fail_output(format!("Blockbench project failed: {e}"));
+                    }
+                } else if export_scene {
                     if let Err(e) = scene.export_scene_path(out) {
                         fail_output(format!("scene export failed: {e}"));
                     }

@@ -718,6 +718,32 @@ impl Scene {
             .collect())
     }
 
+    /// Build an editable Blockbench Generic project from the selected part, or all placed nodes.
+    pub fn blockbench_project_bytes(&self, part: Option<&str>, whole_scene: bool) -> Result<Vec<u8>, SceneError> {
+        if whole_scene {
+            return crate::bbmodel::project_bytes(self.placed_nodes(), &self.export_settings)
+                .map_err(SceneError::OpFailed);
+        }
+        if let Some(name) = part.or_else(|| self.last_part_name()) {
+            let node = SceneExportNode {
+                name,
+                group: self.part_group(name),
+                mesh: self.get_part(name)?,
+                trs: Trs::IDENTITY,
+            };
+            crate::bbmodel::project_bytes([node], &self.export_settings).map_err(SceneError::OpFailed)
+        } else {
+            crate::bbmodel::project_bytes(self.placed_nodes(), &self.export_settings)
+                .map_err(SceneError::OpFailed)
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn write_blockbench_project(&self, path: &Path, whole_scene: bool) -> Result<(), SceneError> {
+        let bytes = self.blockbench_project_bytes(None, whole_scene)?;
+        crate::bbmodel::write_new(path, &bytes).map_err(SceneError::OpFailed)
+    }
+
     /// Export ALL named scene parts and lightweight instances to in-memory bytes by extension
     /// (`glb`, `obj`, `stl`, `3mf`, `step`, `stp`, `png`, `svg`).
     pub fn export_scene_bytes(&self, ext: &str) -> Result<Vec<u8>, SceneError> {
