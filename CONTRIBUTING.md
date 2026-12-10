@@ -34,3 +34,14 @@ Optional crates (excluded from `default-members`): `cargo build --release -p scu
 - **Bug fix or small improvement?** Just open a PR with a test covering the change.
 - **Big new feature, op, or addon crate?** Open a quick GitHub Issue first so we agree on the shape before you spend time building it.
 - License: `GPL-3.0-or-later` ([`LICENSE`](LICENSE)).
+
+## Blockbench project prototype (fork)
+
+`sculta eval --strict --scene --out assembly.bbmodel scene.sculta` writes an
+editable Blockbench 5 Generic project directly. No OBJ or Python step is used.
+With `--scene`, each placed part or instance is a separate mesh; without it,
+the CLI uses the same selected-part rule as other outputs. Authored units map
+numerically 1:1 to Blockbench units, rotating Z-up to Y-up. The project
+preserves named groups and export pivots; it does not generate rigs, animations
+or texture images, and does not claim Minecraft export compatibility.
+An existing `.bbmodel` is never overwritten.

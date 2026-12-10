@@ -17,6 +17,7 @@ pub mod bvh4;
 mod cdt;
 pub mod curves;
 pub mod deform;
+mod bbmodel;
 pub mod export;
 pub mod export_opts;
 pub mod features;
